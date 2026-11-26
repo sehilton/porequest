@@ -40,9 +40,12 @@
           </label>
           <label class="field">
             <span>Your email</span>
-            <input type="email" id="requesterEmail" placeholder="jane.smith@chpk.co.uk" required>
+            <input type="email" id="requesterEmail" placeholder="Loading your work account&hellip;" readonly tabindex="-1" required>
           </label>
         </div>
+        <p class="signed-in" id="signedInNote" hidden>
+          Signed in as <strong id="signedInEmail"></strong> &middot; <a href="/auth/logout">Sign out</a>
+        </p>
         <label class="field">
           <span>Line manager's email (approver)</span>
           <input type="email" id="approverEmail" placeholder="manager@chpk.co.uk" required>

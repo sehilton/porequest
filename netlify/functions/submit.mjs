@@ -2,6 +2,7 @@ import { buildRequisitionPdf } from "./_shared/requisition-pdf.cjs";
 import { sendPdfEmail } from "./_shared/send-email.cjs";
 import { safeFilenamePart, jsonResponse } from "./_shared/form-data.mjs";
 import { createRequisition } from "./_shared/requisition-store.mjs";
+import { getSessionUser } from "./_shared/session.mjs";
 
 export const config = { path: "/api/submit" };
 
@@ -57,7 +58,17 @@ async function handleSubmit(req) {
     return jsonResponse(400, { ok: false, error: "Invalid JSON body" });
   }
 
-  var header = data.header || {};
+  // The requester is always the signed-in Microsoft account, never whatever
+  // the browser sent, so nobody can send a requisition as someone else.
+  var user = await getSessionUser(req, process.env.SESSION_SECRET);
+  if (!user) {
+    return jsonResponse(401, { ok: false, error: "Your sign-in has expired. Please reload the page and sign in again." });
+  }
+
+  data.header = data.header || {};
+  var header = data.header;
+  header.requesterEmail = user.email;
+  header.requesterName = header.requesterName || user.name;
 
   if (!header.requesterName || !header.requesterEmail || !header.approverEmail) {
     return jsonResponse(400, {
@@ -95,12 +106,10 @@ async function handleSubmit(req) {
     origin + "/api/decision?id=" + encodeURIComponent(record.id) +
     "&token=" + encodeURIComponent(record.token) + "&action=deny";
 
-  var fromHeader = (header.requesterName || "Requisition") + " <" + header.requesterEmail + ">";
-
   try {
     await sendPdfEmail({
       to: header.approverEmail,
-      from: fromHeader,
+      from: header.requesterEmail,
       replyTo: header.requesterEmail,
       subject: subject,
       html: buildApproverEmailHtml(data, approveUrl, denyUrl),

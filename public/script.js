@@ -12,7 +12,11 @@
     { name: "CHPK FIRE ENGINEERING LIMITED", coNo: "12636033", vat: "361126820" },
     { name: "ACT BUILDING CONTROL LIMITED", coNo: "05639166", vat: "901449249" },
     { name: "CHPK SERVICE ENGINEERING LIMITED", coNo: "14541034", vat: "433099005" },
-    { name: "CHPK FA\u00c7ADE DESIGN LTD", coNo: "15758369", vat: "471139204" }
+    { name: "CHPK FA\u00c7ADE DESIGN LTD", coNo: "15758369", vat: "471139204" },
+    // TODO: add company and VAT numbers for these three
+    { name: "MC PLAN AND SITE SERVICES", coNo: "", vat: "" },
+    { name: "CONSTRUCTION SAFETY SOLUTIONS", coNo: "", vat: "" },
+    { name: "GREEN BUILDING DESIGN", coNo: "", vat: "" }
   ];
 
   var COST_TYPES = [
@@ -425,7 +429,34 @@
      Init
      --------------------------------------------------------------- */
 
+  /* ---------------------------------------------------------------
+     Signed-in Microsoft account → "Your email" (and default name)
+     --------------------------------------------------------------- */
+
+  function loadSignedInUser() {
+    fetch("/auth/me", { cache: "no-store" })
+      .then(function (response) {
+        if (response.status === 401) {
+          window.location.href = "/auth/login?returnTo=" + encodeURIComponent(window.location.pathname);
+          return null;
+        }
+        return response.json();
+      })
+      .then(function (user) {
+        if (!user || !user.ok) return;
+        document.getElementById("requesterEmail").value = user.email;
+        var nameInput = document.getElementById("requesterName");
+        if (nameInput && !nameInput.value && user.name) nameInput.value = user.name;
+        document.getElementById("signedInEmail").textContent = user.email;
+        document.getElementById("signedInNote").hidden = false;
+      })
+      .catch(function () {
+        showStatus("error", "Couldn't load your signed-in account. Please reload the page.");
+      });
+  }
+
   function init() {
+    loadSignedInUser();
     initBusinessUnitSelect();
     createRow();
 

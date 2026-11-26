@@ -59,12 +59,11 @@ function pdfFilename(header) {
 async function sendApprovalEmailToRequester(record) {
   var header = record.data.header || {};
   var pdfBuffer = buildRequisitionPdf(record.data);
-  var fromHeader = (header.requesterName || "Requisition") + " <" + header.requesterEmail + ">";
 
   await sendPdfEmail({
     to: header.requesterEmail,
-    from: fromHeader,
-    replyTo: header.requesterEmail,
+    from: header.requesterEmail,
+    replyTo: header.approverEmail || undefined,
     subject:
       "Approved: purchase order requisition" +
       (header.vendorName ? " — " + header.vendorName : "") +
@@ -88,12 +87,11 @@ async function sendApprovalEmailToRequester(record) {
 async function sendDenyEmails(record, reason) {
   var header = record.data.header || {};
   var pdfBuffer = buildRequisitionPdf(record.data);
-  var fromHeader = (header.requesterName || "Requisition") + " <" + header.requesterEmail + ">";
 
   await sendPdfEmail({
     to: header.requesterEmail,
-    from: fromHeader,
-    replyTo: header.requesterEmail,
+    from: header.requesterEmail,
+    replyTo: header.approverEmail || undefined,
     subject:
       "Denied: purchase order requisition" +
       (header.vendorName ? " — " + header.vendorName : "") +

@@ -892,3 +892,8 @@ body {
     padding: 0 4px;
   }
 }
+.signed-in {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #4B5163;
+}
